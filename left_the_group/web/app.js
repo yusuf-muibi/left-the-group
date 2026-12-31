@@ -18,12 +18,20 @@ function make(tag, props = {}, ...inside) {
 
 /* The online demo runs the app's own Python inside the page, in a worker. */
 const online = document.querySelector("meta[name=app][content=online]") !== null;
-let engine;
+let engine, loaded = 0;
+function showLoaded() {
+  const button = $("[data-do=demo]");
+  if (button.ariaBusy) button.textContent = online && loaded < 99 ? `Loading ${loaded}%` : "Opening…";
+}
 function startEngine() {
   if (engine) return engine;
   const worker = new Worker("static/online.js", { type: "module" }), waiting = new Map();
   let next = 0;
-  worker.onmessage = ({ data: { id, status, body } }) => { waiting.get(id)(status < 400 ? { body } : { fault: body }); waiting.delete(id); };
+  worker.onmessage = ({ data: { id, status, body, progress } }) => {
+    if (progress !== undefined) { loaded = progress; showLoaded(); return; }
+    waiting.get(id)(status < 400 ? { body } : { fault: body }); waiting.delete(id);
+    if (status === 500) { worker.terminate(); engine = null; } // so pressing again starts afresh
+  };
   worker.onerror = () => {
     waiting.forEach((done) => done({ fault: { error: "The demo could not load. Check your internet and try again." } }));
     worker.terminate(); engine = null;
@@ -239,7 +247,7 @@ const DO = {
   stop: async (button) => { button.disabled = true; button.textContent = "Stopping"; await ask("stop", {}); },
   demo: async (button) => {
     if (button.ariaBusy) return;
-    button.ariaBusy = "true"; button.textContent = "Opening…";
+    button.ariaBusy = "true"; showLoaded();
     try { await show(await ask("demo", {})); } finally { button.ariaBusy = null; button.textContent = "Open the demo"; }
   },
   "ask-sign-out": () => $("#out").showModal(),

@@ -1,6 +1,7 @@
 """Build the online demo into site/. Same page, same Python, no server."""
 
 import hashlib
+import json
 import shutil
 import urllib.request
 import zipfile
@@ -57,6 +58,9 @@ def main() -> None:
     (SITE / "static" / "pyodide").mkdir()
     for name, sha256 in PYODIDE_FILES.items():
         shutil.copy(pyodide_file(name, sha256), SITE / "static" / "pyodide" / name)
+    sizes = {n: (ROOT / ".cache" / "pyodide" / n).stat().st_size for n in PYODIDE_FILES
+             if not n.endswith(".mjs")}  # what the page counts its progress by
+    (SITE / "static" / "pyodide" / "sizes.json").write_text(json.dumps(sizes))
     page = (WEB / "index.html").read_text(encoding="utf-8").replace('"/static/', '"static/')
     before, after = page.split("<title>", 1)
     (SITE / "index.html").write_text(f"{before}{HEAD}<title>{after}", encoding="utf-8")

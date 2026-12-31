@@ -24,8 +24,10 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
                       ".js": "text/javascript", ".mjs": "text/javascript",
                       ".wasm": "application/wasm"}
 
+    served: ClassVar = []
+
     def log_message(self, *args):
-        pass
+        self.served.append(self.path)
 
 
 @pytest.fixture(scope="module")
@@ -49,6 +51,7 @@ def browser():
 def page(browser, address):
     page = browser.new_page(viewport={"width": 1440, "height": 900})
     problems, elsewhere = [], []
+    Quiet.served.clear()
     page.on("pageerror", lambda e: problems.append(str(e)))
     page.on("console", lambda m: problems.append(m.text) if m.type == "error" else None)
     page.on("request", lambda r: elsewhere.append(r.url) if not r.url.startswith(
@@ -57,6 +60,8 @@ def page(browser, address):
     yield page
     page.close()
     assert not problems, problems
+    big = [path for path in Quiet.served if path.endswith(".wasm")]
+    assert len(big) == 1, "Python must be downloaded, and only once"
     assert not elsewhere, "The page must talk to nobody else"
 
 

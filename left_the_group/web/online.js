@@ -2,7 +2,34 @@
 // uses, inside the visitor's browser. The chats are invented and nothing is sent anywhere.
 import { loadPyodide } from "./pyodide/pyodide.mjs";
 
+// Fetch the big files first, so the page can say how far along it is, then hand those same
+// copies to loadPyodide when it asks. Nobody on slow data should download them twice.
+const kept = new Map(), online = self.fetch.bind(self);
+self.fetch = (what, options) => {
+  const url = String(what.url || what), reply = kept.get(url);
+  kept.delete(url);
+  return reply ? Promise.resolve(reply) : online(what, options);
+};
+
+async function download() {
+  const sizes = await fetch("pyodide/sizes.json").then((r) => r.json());
+  const total = Object.values(sizes).reduce((a, b) => a + b);
+  let got = 0;
+  await Promise.all(Object.keys(sizes).map(async (name) => {
+    const reply = await fetch(`pyodide/${name}`);
+    if (!reply.ok) throw new Error(`${name}: ${reply.status}`);
+    const parts = [], reader = reply.body.getReader();
+    for (let part = await reader.read(); !part.done; part = await reader.read()) {
+      parts.push(part.value);
+      got += part.value.length;
+      postMessage({ progress: Math.min(99, Math.floor((got / total) * 100)) });
+    }
+    kept.set(reply.url, new Response(new Blob(parts), { headers: { "Content-Type": reply.headers.get("Content-Type") } }));
+  }));
+}
+
 const ready = (async () => {
+  await download();
   const [python, code] = await Promise.all([loadPyodide({ indexURL: new URL("pyodide/", location.href).href }), fetch("app.zip").then((r) => r.arrayBuffer())]);
   python.unpackArchive(code, "zip");
   return python.runPythonAsync(`
@@ -21,6 +48,8 @@ async def handle(method, name, data):
 handle
 `);
 })();
+
+ready.catch(() => {}); // reported to whoever asks below
 
 onmessage = async ({ data: { id, method, name, data } }) => {
   try {

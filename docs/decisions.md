@@ -16,7 +16,7 @@
 
 **Logging out asks what to forget.** The login always goes. The history and word list are separate, because the history holds the links for rejoining and someone may want them. Erasing everything removes the folder too.
 
-**The online demo runs the real code.** A second version in JavaScript would drift from the first. The Python runs in the visitor's browser instead, served from the same site, and only downloads (about 13 MB before compression) when someone scrolls to the demo or presses the button. It never asks for a phone number, so nobody types one into a public website.
+**The online demo runs the real code.** A second version in JavaScript would drift from the first. The Python runs in the visitor's browser instead, served from the same site, and only downloads (about 6 MB the first time, with the progress shown) when someone scrolls to the demo or presses the button. It never asks for a phone number, so nobody types one into a public website.
 
 **No Windows program to download.** An unsigned program sets off a security warning, and an app that signs in to Telegram should not teach people to click past those.
 
