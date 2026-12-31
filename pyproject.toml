@@ -13,7 +13,8 @@ dynamic = ["version"]
 dependencies = ["aiohttp>=3.14,<4", "telethon==1.46.0"]
 
 [project.optional-dependencies]
-test = ["pytest>=9", "pytest-aiohttp>=1.1"]
+test = ["pytest>=9", "pytest-aiohttp>=1.1", "pytest-cov>=6"]
+dev = ["ruff>=0.14", "mypy>=1.18", "playwright>=1.55"]
 
 [project.scripts]
 left-the-group = "left_the_group.__main__:main"
@@ -31,3 +32,29 @@ version = {attr = "left_the_group.__version__"}
 asyncio_mode = "auto"
 asyncio_default_fixture_loop_scope = "function"
 testpaths = ["tests"]
+addopts = "--ignore=tests/browser"
+
+[tool.ruff]
+line-length = 100
+target-version = "py311"
+
+[tool.ruff.lint]
+select = ["E", "F", "I", "B", "UP", "SIM", "ASYNC", "S", "RUF"]
+ignore = ["RUF001", "S311"]  # curly quotes are wanted, and the random pause is not a secret
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "S105", "S106", "RUF001"]
+"scripts/*" = ["S"]
+"left_the_group/demo.py" = ["S105"]  # the demo password is meant to be known
+
+[tool.mypy]
+packages = ["left_the_group"]
+check_untyped_defs = true
+
+[[tool.mypy.overrides]]
+module = "telethon.*"
+ignore_missing_imports = true
+
+[tool.coverage.run]
+source = ["left_the_group"]
+omit = ["*/__main__.py"]

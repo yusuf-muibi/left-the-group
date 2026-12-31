@@ -99,6 +99,10 @@ function openHero() {
   const items = [...HERO, ...HERO.slice().reverse()].map((title, i) => ({ id: `h${i}`, title, spam: HERO_SPAM.test(title) }));
   wall.fill(items);
   if (calm) return;
+  wall.box.addEventListener("click", (e) => {
+    const name = [...wall.names.values()].find((n) => n.el === e.target);
+    if (name) { name.item.gone = true; wall.leave(name.item.id); }
+  });
   const go = [...wall.names.values()].filter((n) => n.item.spam);
   go.forEach((n, i) => setTimeout(() => { n.item.gone = true; wall.leave(n.item.id); }, 1100 + i * 130));
 }
@@ -126,8 +130,8 @@ if (mouse && !calm) {
     const at = e.target.closest ? e.target : document.body;
     tx = e.clientX; ty = e.clientY;
     if (!root.classList.contains("has-cursor")) { x = tx; y = ty; root.classList.add("has-cursor"); }
-    const press = at.closest("a, button, label");
-    bubble.dataset.over = at.closest("input, textarea") ? "text" : press ? press.dataset.move || "press" : "";
+    const press = at.closest("a, button, label, #hero-wall span");
+    bubble.dataset.over = at.closest("input, textarea") ? "text" : press ? press.dataset.move || (press.tagName === "SPAN" ? "leave" : "press") : "";
     if (!awake) { awake = true; last = performance.now(); requestAnimationFrame(follow); }
     root.style.setProperty("--px", `${tx}px`); root.style.setProperty("--py", `${ty}px`);
 

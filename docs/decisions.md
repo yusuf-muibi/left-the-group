@@ -10,6 +10,16 @@
 
 **The page asks for progress every half second.** A live connection would be neater, but this survives a refresh, a sleeping laptop and a closed tab with no extra code.
 
+**"Done" is checked.** Telegram can accept a request to leave and still list the chat. When a run ends, the app reads the list again and reports what Telegram says, including anything still there. If it cannot check, it says that instead.
+
+**It learns by counting.** After three chats with the same word go the same way, it offers to move the rest. One chat the other way and the offer goes. There is no model and nothing is sent anywhere, so it can always say why: "You kept 3 chats with movies in the name."
+
+**Logging out asks what to forget.** The login always goes. The history and word list are separate, because the history holds the links for rejoining and someone may want them. Erasing everything removes the folder too.
+
+**The online demo runs the real code.** A second version in JavaScript would drift from the first. The Python runs in the visitor's browser instead, served from the same site, and only downloads (about 13 MB before compression) when someone scrolls to the demo or presses the button. It never asks for a phone number, so nobody types one into a public website.
+
+**No Windows program to download.** An unsigned program sets off a security warning, and an app that signs in to Telegram should not teach people to click past those.
+
 **No framework.** It is one page with a handful of states. Plain JavaScript is easier to read here than a build step.
 
 ## The look

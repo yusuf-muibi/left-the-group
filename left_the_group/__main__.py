@@ -1,4 +1,5 @@
 import argparse
+import io
 import logging
 import socket
 import sys
@@ -24,7 +25,8 @@ def main():
 
     # Some Windows terminals cannot print emoji; show ? instead of crashing.
     for stream in (sys.stdout, sys.stderr):
-        stream.reconfigure(errors="replace")
+        if isinstance(stream, io.TextIOWrapper):
+            stream.reconfigure(errors="replace")
     logging.basicConfig(level=logging.WARNING, format="%(levelname)s %(name)s: %(message)s")
 
     with socket.socket() as probe:

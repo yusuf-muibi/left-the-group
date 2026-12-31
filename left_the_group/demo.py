@@ -1,8 +1,10 @@
 """Invented chats, so anyone can try the page without a Telegram account."""
 
 import asyncio
+from collections.abc import AsyncIterator
 from datetime import date, timedelta
 
+from .gateway import Keys
 from .models import Chat, Problem
 
 # title, kind, members, days since the last message, unread
@@ -43,6 +45,10 @@ Weekend Football Boys|group|23|1|40
 Estate Residents Block C|group|96|0|71
 Old Office Gist|group|31|620|0
 Movies HD 2024|channel|88120|510|1204
+New Movies Daily|channel|51200|1|870
+Nollywood Movies Zone|channel|40310|0|655
+Movies and Series Plug|group|9120|2|340
+Korean Movies Hub|channel|27400|3|198
 Memes Without Borders|channel|120400|0|3307
 Buy & Sell Yaba|group|14300|0|2045
 Tunde & Amaka Wedding|group|180|730|0
@@ -54,7 +60,7 @@ Remote Jobs Daily|channel|91200|0|530
 """
 
 
-def demo_chats():
+def demo_chats() -> list[Chat]:
     today = date.today()
     chats = []
     for i, line in enumerate(CHATS.strip().splitlines(), 1):
@@ -74,44 +80,44 @@ def demo_chats():
 class DemoTelegram:
     """Behaves like Telegram. The code is 12345 and the password is demo."""
 
-    def __init__(self, delay=1):
+    def __init__(self, delay: float = 1) -> None:
         self._delay = delay  # tests use 0
         self._in, self._chats = False, demo_chats()
 
-    async def open(self, keys):
+    async def open(self, keys: Keys | None) -> None:
         pass
 
-    async def close(self):
+    async def close(self) -> None:
         pass
 
-    async def signed_in(self):
+    async def signed_in(self) -> bool:
         return self._in
 
-    async def send_code(self, phone):
+    async def send_code(self, phone: str) -> str:
         await asyncio.sleep(0.4 * self._delay)
         return "This is a demo, so no code was sent. Type 12345."
 
-    async def enter_code(self, code):
+    async def enter_code(self, code: str) -> bool:
         if code != "12345":
             raise Problem("That is not the code. In this demo it is 12345.", "code")
         return False
 
-    async def enter_password(self, password):
+    async def enter_password(self, password: str) -> None:
         if password != "demo":
             raise Problem("That is not the password. In this demo it is demo.", "password")
         self._in = True
 
-    async def my_name(self):
+    async def my_name(self) -> str:
         return "Demo"
 
-    async def chats(self):
+    async def chats(self) -> AsyncIterator[Chat]:
         for chat in list(self._chats):
             await asyncio.sleep(0.02 * self._delay)
             yield chat
 
-    async def leave(self, chat_id):
+    async def leave(self, chat_id: int) -> None:
         await asyncio.sleep(0.2 * self._delay)
         self._chats = [c for c in self._chats if c.id != chat_id]
 
-    async def sign_out(self):
+    async def sign_out(self) -> None:
         self._in, self._chats = False, demo_chats()

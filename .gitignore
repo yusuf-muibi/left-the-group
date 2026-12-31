@@ -11,5 +11,10 @@ dist/
 telegram_api.json
 words.json
 decisions.json
-left.json
+left.jsonl
+site/
+.coverage
 *.csv
+.cache/
+.ruff_cache/
+.mypy_cache/

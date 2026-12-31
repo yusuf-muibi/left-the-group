@@ -5,7 +5,7 @@ import io
 import pytest
 
 from left_the_group.demo import DemoTelegram
-from left_the_group.models import AlreadyOut, Problem, Wait
+from left_the_group.models import AlreadyOut, Chat, Problem, Wait
 from left_the_group.server import build
 from left_the_group.service import Service
 from left_the_group.store import Store
@@ -25,7 +25,8 @@ class Page:
         return r.status, await r.json()
 
     async def chats(self):
-        return {c["title"]: c for c in (await (await self.client.get("/api/chats")).json())["chats"]}
+        reply = await (await self.client.get("/api/chats")).json()
+        return {c["title"]: c for c in reply["chats"]}
 
     async def until(self, stage):
         for _ in range(300):
@@ -199,3 +200,95 @@ async def test_sign_out_forgets_the_login(page):
     assert page.service.store.keys()
     assert (await page.post("/api/sign-out"))[1]["stage"] == "phone"
     assert page.service.store.keys() is None and not await page.chats()
+
+
+async def test_done_is_checked_with_telegram(page):
+    """A chat Telegram still lists is reported, not counted as left."""
+    await page.sign_in()
+    ids, real = await leaving(page), page.service.telegram
+    remove = quick(real)
+
+    async def forgetful(chat_id):
+        if chat_id != int(ids[0]):
+            await remove(chat_id)
+    real.leave = forgetful
+    await page.post("/api/leave", {"ids": ids, "typed": "LEAVE"})
+    await page.until("done")
+    run = page.service.run
+    assert run["checked"] and [c["id"] for c in run["back"]] == ids[:1]
+    assert len(run["left"]) == len(ids) - 1
+    assert run["remaining"] == len(await page.chats())
+
+
+async def test_done_says_so_when_it_could_not_check(page):
+    await page.sign_in()
+    ids = await leaving(page)
+    page.service.telegram.leave = quick(page.service.telegram)
+
+    async def offline():
+        raise Wait(60)
+        yield
+    page.service.telegram.chats = offline
+    await page.post("/api/leave", {"ids": ids, "typed": "LEAVE"})
+    await page.until("done")
+    assert not page.service.run["checked"] and len(page.service.run["left"]) == len(ids)
+
+
+async def test_it_offers_to_repeat_what_you_do(page):
+    await page.sign_in()
+    chats = await page.chats()
+    movies = [c["id"] for t, c in chats.items() if "Movies" in t]
+    _, data = await page.post("/api/decide", {"ids": movies[:3], "decision": "leave"})
+    offer = data["habits"][0]
+    assert (offer["word"], offer["decision"], offer["seen"]) == ("movies", "leave", 3)
+    assert set(offer["ids"]) == set(movies[3:])
+    # Putting one back on purpose means "leave me alone about this"
+    _, data = await page.post("/api/decide", {"ids": movies[3:], "decision": "unsure"})
+    assert not data["habits"]
+
+
+async def test_log_out_can_also_erase_everything(page):
+    await page.sign_in()
+    page.service.telegram.leave = quick(page.service.telegram)
+    await page.post("/api/words", await (await page.client.get("/api/words")).json())
+    await page.post("/api/leave", {"ids": await leaving(page), "typed": "LEAVE"})
+    await page.until("done")
+    _, state = await page.post("/api/sign-out")
+    assert state["traces"]
+    _, state = await page.post("/api/sign-out", {"erase": True})
+    assert not state["traces"] and not page.service.store.folder.exists()
+    await page.sign_in()  # and the app still works afterwards
+
+
+async def test_a_dead_connection_does_not_hold_up_the_page(tmp_path):
+    class Offline(DemoTelegram):
+        async def open(self, keys):
+            await asyncio.sleep(0.05)
+            raise Problem("Could not reach Telegram.")
+    store = Store(tmp_path)
+    store.save_keys(1, "a" * 32)
+    service = Service(store, Offline(delay=0))
+    service.start()
+    assert service.state()["stage"] == "starting"
+    await asyncio.sleep(0.15)
+    assert service.state()["stage"] == "phone" and "reach Telegram" in service.state()["error"]
+
+
+async def test_demo_button_is_only_for_the_demo(page):
+    assert (await page.post("/api/demo"))[0] == 400
+    page.service.demo = True
+    assert (await page.post("/api/demo"))[1]["stage"] == "reading"
+
+
+def test_history_survives_a_line_cut_short(tmp_path):
+    store = Store(tmp_path)
+    store.add_history(Chat(id=1, title="One"))
+    path = tmp_path / "left.jsonl"
+    path.write_text(path.read_text(encoding="utf-8") + '{"title": "Tw', encoding="utf-8")
+    assert [h["title"] for h in store.history()] == ["One"]
+
+
+async def test_unreadable_and_unknown_requests(page):
+    headers = {"Origin": page.origin, "Content-Type": "application/json"}
+    assert (await page.client.post("/api/decide", data="[1", headers=headers)).status == 400
+    assert (await page.client.get("/api/nothing")).status == 404

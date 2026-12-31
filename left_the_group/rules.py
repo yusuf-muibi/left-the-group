@@ -6,13 +6,18 @@ chats the person has put in "leave".
 
 import re
 import unicodedata
+from collections.abc import Iterable
+
+from .models import Chat
 
 LEAVE, UNSURE, STAY = "leave", "unsure", "stay"
 DECISIONS = (LEAVE, UNSURE, STAY)
 
+Match = tuple[int, int, str]  # start, end, word
+
 # Case does not matter and whole words are matched. A * at the end matches
 # anything that starts that way, so scholar* also finds "scholarship".
-DEFAULT_WORDS = {
+DEFAULT_WORDS: dict[str, str | list[str]] = {
     # Always stays, even when the name also has a spam word.
     "always": ["family"],
     "keep": """
@@ -34,18 +39,18 @@ DEFAULT_WORDS = {
 }
 
 
-def split_words(text):
+def split_words(text: str | Iterable[str] | None) -> list[str]:
     """Accept a list, or text separated by commas or new lines."""
-    parts = text if isinstance(text, (list, tuple)) else re.split(r"[,\n]", text or "")
+    parts = re.split(r"[,\n]", text or "") if isinstance(text, str | None) else text
     words = (" ".join(str(p).split()).lower() for p in parts)
     return list(dict.fromkeys(w for w in words if w.strip("* ")))
 
 
-def default_words():
+def default_words() -> dict[str, list[str]]:
     return {kind: split_words(words) for kind, words in DEFAULT_WORDS.items()}
 
 
-def clean(text):
+def clean(text: str) -> str:
     """Turn fancy lettering into plain text and split joined words."""
     text = unicodedata.normalize("NFKD", text or "")
     text = "".join(
@@ -55,7 +60,7 @@ def clean(text):
     return re.sub(r"[^\S\n]+", " ", f"{text}\n{apart}").lower()
 
 
-def find_words(words, text):
+def find_words(words: Iterable[str], text: str) -> list[Match]:
     """Every match as (start, end, word)."""
     found = []
     for word in words:
@@ -66,7 +71,7 @@ def find_words(words, text):
     return found
 
 
-def _outside(matches, others):
+def _outside(matches: list[Match], others: list[Match]) -> list[Match]:
     """Drop a match that is only part of a longer phrase: "mining" in "data mining"."""
     return [
         m for m in matches
@@ -74,7 +79,7 @@ def _outside(matches, others):
     ]
 
 
-def suggest(chat, words):
+def suggest(chat: Chat, words: dict[str, list[str]]) -> tuple[str, str]:
     """Return (decision, reason) for a chat."""
     if chat.managed:
         return STAY, "You run this one"
