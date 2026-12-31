@@ -1,0 +1,15 @@
+.venv/
+__pycache__/
+.pytest_cache/
+*.egg-info/
+build/
+dist/
+
+# Never commit a login. The app keeps these outside this folder, this is a second lock.
+*.session
+*.session-journal
+telegram_api.json
+words.json
+decisions.json
+left.json
+*.csv

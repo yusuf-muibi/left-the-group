@@ -1,0 +1,128 @@
+<!doctype html>
+<html lang="en" data-stage="loading">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="theme-color" content="#1330d8">
+<title>Left the group</title>
+<link rel="icon" href="/static/icon.svg" type="image/svg+xml">
+<link rel="preload" href="/static/fonts/anybody-latin.woff2" as="font" type="font/woff2" crossorigin>
+<link rel="stylesheet" href="/static/style.css">
+<script src="/static/motion.js" defer></script>
+<script src="/static/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#main">Skip to the content</a>
+<header class="bar">
+<a class="logo" href="#top">left the group</a>
+<p class="demo-mark" hidden>Demo with invented chats</p>
+<nav class="menu" aria-label="Main">
+<a href="#safe" data-when="out">Is it safe?</a>
+<a class="pill" href="#connect" data-when="out" data-magnet>Connect</a>
+<div class="group" data-when="review"><button type="button" aria-expanded="false" aria-controls="drop-list">Your list <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
+<ul class="drop" id="drop-list">
+<li><button type="button" data-do="words"><strong>Change the words</strong><span>Choose what counts as spam and what to keep.</span></button></li>
+<li><button type="button" data-do="read"><strong>Read my chats again</strong><span>Picks up groups you joined since. Your choices stay.</span></button></li>
+<li><a href="/api/chats.csv" download><strong>Download as a spreadsheet</strong><span>Every group and channel, with your choices.</span></a></li></ul></div>
+<div class="group" data-when="in"><button type="button" aria-expanded="false" aria-controls="drop-me"><span id="me">Account</span> <svg viewBox="0 0 12 8" aria-hidden="true"><path d="m1 1 5 5 5-5"/></svg></button>
+<ul class="drop" id="drop-me">
+<li><button type="button" data-do="history"><strong>What I left</strong><span>With links back to the public ones.</span></button></li>
+<li><button type="button" data-do="sign-out"><strong>Log out</strong><span>Ends the login and deletes it from this computer.</span></button></li></ul></div>
+</nav>
+</header>
+
+<main id="main" tabindex="-1">
+<noscript><p class="edge">This page needs JavaScript to talk to the app on your computer.</p></noscript>
+
+<div data-view="out" hidden>
+<section class="hero">
+<div class="wall" id="hero-wall" aria-hidden="true"></div>
+<h1 class="stretch"><span>Leave the groups</span> <span>you forgot you joined</span></h1>
+<div class="hero-foot"><p class="lead">See every Telegram group and channel you are in, sort them in a few minutes, and leave the bad ones together.</p><a class="button" href="#connect" data-magnet>Connect my Telegram</a></div>
+</section>
+
+<section class="connect chalk" id="connect">
+<div class="connect-say"><h2 class="stretch" data-reveal>Connect</h2>
+<div data-step="phone" hidden>
+<div class="need-keys"><p class="lead">The first time, Telegram wants a key as well as your number. It is free and takes about two minutes.</p>
+<ol class="order"><li>Open <a href="https://my.telegram.org/apps" target="_blank" rel="noopener noreferrer">my.telegram.org/apps</a> and sign in with your number.</li><li>Type any title and short name, choose Desktop, and create the app.</li><li>Copy the api_id and api_hash into this page.</li></ol></div>
+<p class="lead have-keys">Your key is saved on this computer, so you only need your number.</p></div>
+<div data-step="code" hidden><p class="lead" id="hint"></p><p>Type it only here, on your own computer. Do not send it to anyone.</p></div>
+<div data-step="password" hidden><p class="lead">Your account has two-step verification, so Telegram also wants your password.</p><p>It goes straight to Telegram and is not saved.</p></div>
+</div>
+<div class="forms">
+<p class="problem" id="page-problem" role="alert"></p>
+<form data-form="connect" data-step="phone" novalidate hidden>
+<label>Phone number<input name="phone" type="tel" autocomplete="tel" placeholder="+234 803 000 0000" required></label>
+<div class="keys"><label>api_id<input name="api_id" inputmode="numeric" autocomplete="off" spellcheck="false"></label>
+<label>api_hash<input name="api_hash" autocomplete="off" spellcheck="false"></label></div>
+<button type="button" class="link have-keys" data-do="new-keys">Use a different key</button>
+<button class="button" data-magnet>Send me a code</button></form>
+<form data-form="code" data-step="code" novalidate hidden>
+<label>Code from Telegram<input name="code" inputmode="numeric" autocomplete="one-time-code" class="big"></label>
+<button class="button" data-magnet>Check the code</button><button type="button" class="link" data-do="back">Change my number or get a new code</button></form>
+<form data-form="password" data-step="password" novalidate hidden>
+<label>Telegram password<input name="password" type="password" autocomplete="current-password"></label>
+<button class="button" data-magnet>Sign in</button><button type="button" class="link" data-do="back">Start again</button></form>
+</div></section>
+
+<section class="how edge"><h2 class="stretch" data-reveal>You decide</h2>
+<ol class="cards">
+<li data-reveal="card"><div class="card" data-tilt><p class="card-word squash" aria-hidden="true">everyone at once</p><h3>It reads your list</h3><p>Groups and channels only. Private chats and bots are never touched.</p></div></li>
+<li data-reveal="card"><div class="card" data-tilt><p class="card-word pair" aria-hidden="true"><i>leave</i> <b>keep</b></p><h3>You sort it</h3><p>Names with spam words are suggested for leaving. You can move any of them.</p></div></li>
+<li data-reveal="card"><div class="card" data-tilt><p class="card-word roomy" aria-hidden="true">room</p><h3>It leaves for you</h3><p>One chat every few seconds, so Telegram does not lock you out. Stop whenever you like.</p></div></li></ol></section>
+
+<section class="safe mint edge" id="safe"><h2 class="stretch" data-reveal>Is it safe?</h2>
+<dl><div><dt>Where does my login go?</dt><dd>To Telegram and to a folder on this computer. There is no server of ours in between.</dd></div>
+<div><dt>Can other websites use this page?</dt><dd>No. The app answers this computer only, and refuses requests from any other site.</dd></div>
+<div><dt>Can it leave my own group?</dt><dd>No. Groups you own or help run are locked, and the app checks again before each one.</dd></div>
+<div><dt>Can I undo it?</dt><dd>You can rejoin a public chat from its link. A private one needs a new invite, so look twice.</dd></div></dl></section>
+</div>
+
+<section data-view="reading" class="moment" hidden><h1 class="stretch"><span>Reading your chats</span></h1><p class="lead" id="found" role="status"></p></section>
+
+<div data-view="review" hidden>
+<section class="tally edge"><h1 class="stretch"><span id="tally-all"></span> <span id="tally-go"></span></h1></section>
+<p class="problem edge" id="review-problem" role="alert"></p>
+<div class="tools"><input type="search" id="search" placeholder="Search your chats" aria-label="Search your chats">
+<div class="chips" role="group" aria-label="Show"><button type="button" data-filter="all" aria-pressed="true">All</button><button type="button" data-filter="group" aria-pressed="false">Groups</button><button type="button" data-filter="channel" aria-pressed="false">Channels</button><button type="button" data-filter="quiet" aria-pressed="false">Quiet for 6 months</button></div>
+<div class="tabs" role="group" aria-label="List"><button type="button" data-tab="leave"></button><button type="button" data-tab="unsure"></button><button type="button" data-tab="stay"></button></div></div>
+<div class="lanes" data-lane="unsure">
+<section class="lane leave" aria-labelledby="h-leave"><header><h2 id="h-leave">Leaving</h2><div class="all"></div></header><ul></ul></section>
+<section class="lane unsure" aria-labelledby="h-unsure"><header><h2 id="h-unsure">Not sure</h2><div class="all"></div></header><ul></ul></section>
+<section class="lane stay" aria-labelledby="h-stay"><header><h2 id="h-stay">Staying</h2><div class="all"></div></header><ul></ul></section></div>
+<div class="act"><p id="act-say"></p><button type="button" class="button" id="open-leave" data-magnet></button></div>
+</div>
+
+<section data-view="leaving" class="run" hidden>
+<div class="run-head edge"><h1 class="stretch"><span id="run-count"></span></h1><p class="lead" id="run-say" role="status"></p><button type="button" class="button" data-do="stop" data-magnet>Stop after this one</button></div>
+<div class="wall" id="run-wall" aria-hidden="true"></div></section>
+
+<section data-view="done" class="ending" hidden>
+<div class="edge"><h1 class="stretch"><span id="done-count"></span></h1><p class="lead" id="done-say"></p>
+<div class="row"><button type="button" class="button" data-do="read" data-magnet>Back to my chats</button><button type="button" class="quiet" data-do="sign-out">Log out</button></div></div>
+<div class="ending-lists"><section class="chalk edge" id="done-failed" hidden><h2>Could not leave</h2><ul class="plain"></ul></section>
+<section class="mint edge" id="done-left" hidden><h2>Left</h2><ul class="plain"></ul></section></div></section>
+</main>
+
+<footer class="foot edge" data-when="out"><p>Free and open source. Not made by or connected to Telegram.</p></footer>
+
+<dialog id="confirm" aria-labelledby="confirm-title"><form method="dialog" data-form="leave" novalidate>
+<h2 id="confirm-title"></h2><ul class="names"></ul>
+<p>This cannot be undone here. Private chats need a new invite to rejoin, and their messages disappear from your Telegram.</p>
+<label>Type LEAVE to go ahead<input name="typed" autocomplete="off" autocapitalize="characters" spellcheck="false"></label><p class="problem" role="alert"></p>
+<div class="row"><button class="button">Leave them</button><button type="button" class="quiet" data-close>Go back</button></div></form></dialog>
+
+<dialog id="words" aria-labelledby="words-title"><form method="dialog" data-form="words" novalidate>
+<h2 id="words-title">Change the words</h2><p>Separate words with commas. End one with * to match everything that starts that way, so scholar* also finds scholarship. Chats you already moved stay where you put them.</p>
+<label>Always keep, whatever else the name says<textarea name="always" rows="2" spellcheck="false"></textarea></label>
+<label>Keep<textarea name="keep" rows="5" spellcheck="false"></textarea></label>
+<label>Spam<textarea name="spam" rows="5" spellcheck="false"></textarea></label><p class="problem" role="alert"></p>
+<div class="row"><button class="button">Save the words</button><button type="button" class="quiet" data-close>Go back</button></div></form></dialog>
+
+<dialog id="history" aria-labelledby="history-title"><h2 id="history-title">What I left</h2><ul class="plain"></ul><div class="row"><button type="button" class="quiet" data-close>Go back</button></div></dialog>
+
+<div id="toast" role="status"></div>
+<button type="button" id="up" data-magnet aria-label="Back to top"><svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 18V3M3 10l7-7 7 7"/></svg></button>
+</body>
+</html>
