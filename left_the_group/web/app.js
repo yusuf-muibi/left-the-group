@@ -18,6 +18,7 @@ function make(tag, props = {}, ...inside) {
 
 /* The online demo runs the app's own Python inside the page, in a worker. */
 const online = document.querySelector("meta[name=app][content=online]") !== null;
+const release = new URL(document.currentScript.src).search; // ?v=… online, so files from two releases never mix
 let engine, loaded = 0;
 function showLoaded() {
   const button = $("[data-do=demo]");
@@ -25,7 +26,7 @@ function showLoaded() {
 }
 function startEngine() {
   if (engine) return engine;
-  const worker = new Worker("static/online.js", { type: "module" }), waiting = new Map();
+  const worker = new Worker(`static/online.js${release}`, { type: "module" }), waiting = new Map();
   let next = 0;
   worker.onmessage = ({ data: { id, status, body, progress } }) => {
     if (progress !== undefined) { loaded = progress; showLoaded(); return; }

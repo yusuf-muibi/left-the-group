@@ -60,6 +60,8 @@ def page(browser, address):
     yield page
     page.close()
     assert not problems, problems
+    code = [path for path in Quiet.served if path.endswith((".js", ".css", "app.zip"))]
+    assert not code, "These would mix two releases"
     big = [path for path in Quiet.served if path.endswith(".wasm")]
     assert len(big) == 1, "Python must be downloaded, and only once"
     assert not elsewhere, "The page must talk to nobody else"

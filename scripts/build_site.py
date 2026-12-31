@@ -2,6 +2,7 @@
 
 import hashlib
 import json
+import re
 import shutil
 import urllib.request
 import zipfile
@@ -61,7 +62,12 @@ def main() -> None:
     sizes = {n: (ROOT / ".cache" / "pyodide" / n).stat().st_size for n in PYODIDE_FILES
              if not n.endswith(".mjs")}  # what the page counts its progress by
     (SITE / "static" / "pyodide" / "sizes.json").write_text(json.dumps(sizes))
+    release = hashlib.sha256()
+    for path in [*sorted(WEB.glob("*.*")), *(ROOT / "left_the_group" / f"{n}.py" for n in PYTHON)]:
+        release.update(path.read_bytes())
     page = (WEB / "index.html").read_text(encoding="utf-8").replace('"/static/', '"static/')
+    # A browser may keep old files for a while, so each release asks for its own
+    page = re.sub(r'"(static/\w+\.(?:js|css))"', rf'"\1?v={release.hexdigest()[:10]}"', page)
     before, after = page.split("<title>", 1)
     (SITE / "index.html").write_text(f"{before}{HEAD}<title>{after}", encoding="utf-8")
     shutil.copy(ROOT / "docs" / "share.jpg", SITE / "share.jpg")

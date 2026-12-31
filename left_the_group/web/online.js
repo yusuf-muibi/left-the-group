@@ -30,7 +30,7 @@ async function download() {
 
 const ready = (async () => {
   await download();
-  const [python, code] = await Promise.all([loadPyodide({ indexURL: new URL("pyodide/", location.href).href }), fetch("app.zip").then((r) => r.arrayBuffer())]);
+  const [python, code] = await Promise.all([loadPyodide({ indexURL: new URL("pyodide/", location.href).href }), fetch(`app.zip${location.search}`).then((r) => r.arrayBuffer())]);
   python.unpackArchive(code, "zip");
   return python.runPythonAsync(`
 import json
